@@ -464,7 +464,14 @@ private fun ActiveSession(
         if (session.paused) "Focus paused" else "Focus active",
         style = MaterialTheme.typography.titleMedium,
     )
-    Box(modifier = Modifier.size(220.dp), contentAlignment = Alignment.Center) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.Center,
+    ) {
+        Box(
+            modifier = Modifier.size(220.dp),
+            contentAlignment = Alignment.Center,
+        ) {
         Canvas(modifier = Modifier.fillMaxSize()) {
             val stroke = 14.dp.toPx()
             val inset = stroke / 2f
@@ -489,15 +496,20 @@ private fun ActiveSession(
                 style = Stroke(stroke, cap = StrokeCap.Round),
             )
         }
-        Text(formatRemaining(remaining), style = MaterialTheme.typography.displaySmall)
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            Text(formatRemaining(remaining), style = MaterialTheme.typography.displaySmall)
+            Text(
+                if (session.paused) {
+                    "DND still on"
+                } else {
+                    "Until ${DateFormat.getTimeFormat(context).format(Date(session.endsAt))}"
+                },
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        }
     }
-    Text(
-        if (session.paused) {
-            "DND still on"
-        } else {
-            "Until ${DateFormat.getTimeFormat(context).format(Date(session.endsAt))}"
-        },
-    )
     Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         if (session.paused) {
             Button(onClick = onResume) { Text("Resume") }

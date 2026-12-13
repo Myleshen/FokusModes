@@ -1,5 +1,6 @@
 package dev.myleshen.fokus
 
+import android.annotation.SuppressLint
 import android.app.PendingIntent
 import android.content.ComponentName
 import android.content.Context
@@ -109,6 +110,7 @@ class FocusTileService : TileService() {
     private fun openDurationPicker() =
         openActivity(Intent(this, DurationPickerActivity::class.java))
 
+    @SuppressLint("StartActivityAndCollapseDeprecated")
     private fun openActivity(intent: Intent) {
         intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
