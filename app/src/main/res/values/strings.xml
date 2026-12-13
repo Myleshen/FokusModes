@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Fokus</string>
+    <string name="shortcut_15">15 min</string>
+    <string name="shortcut_15_long">Focus for 15 minutes</string>
+    <string name="shortcut_30">30 min</string>
+    <string name="shortcut_30_long">Focus for 30 minutes</string>
+    <string name="shortcut_60">1 hour</string>
+    <string name="shortcut_60_long">Focus for 1 hour</string>
+    <string name="shortcut_120">2 hours</string>
+    <string name="shortcut_120_long">Focus for 2 hours</string>
+    <string name="shortcut_stop">Stop</string>
+    <string name="shortcut_stop_long">End the focus session</string>
+    <string name="widget_1x1_label">Fokus 1x1</string>
+    <string name="widget_4x1_label">Fokus 4x1</string>
+    <string name="widget_2x2_label">Fokus 2x2</string>
+</resources>

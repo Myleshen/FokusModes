@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:enabled="true"
+        android:icon="@drawable/ic_launcher"
+        android:shortcutId="focus_15"
+        android:shortcutLongLabel="@string/shortcut_15_long"
+        android:shortcutShortLabel="@string/shortcut_15">
+        <intent
+            android:action="dev.myleshen.fokus.SHORTCUT"
+            android:targetClass="dev.myleshen.fokus.MainActivity"
+            android:targetPackage="dev.myleshen.fokus">
+            <extra
+                android:name="duration"
+                android:value="15" />
+        </intent>
+    </shortcut>
+
+    <shortcut
+        android:enabled="true"
+        android:icon="@drawable/ic_launcher"
+        android:shortcutId="focus_30"
+        android:shortcutLongLabel="@string/shortcut_30_long"
+        android:shortcutShortLabel="@string/shortcut_30">
+        <intent
+            android:action="dev.myleshen.fokus.SHORTCUT"
+            android:targetClass="dev.myleshen.fokus.MainActivity"
+            android:targetPackage="dev.myleshen.fokus">
+            <extra
+                android:name="duration"
+                android:value="30" />
+        </intent>
+    </shortcut>
+
+    <shortcut
+        android:enabled="true"
+        android:icon="@drawable/ic_launcher"
+        android:shortcutId="focus_60"
+        android:shortcutLongLabel="@string/shortcut_60_long"
+        android:shortcutShortLabel="@string/shortcut_60">
+        <intent
+            android:action="dev.myleshen.fokus.SHORTCUT"
+            android:targetClass="dev.myleshen.fokus.MainActivity"
+            android:targetPackage="dev.myleshen.fokus">
+            <extra
+                android:name="duration"
+                android:value="60" />
+        </intent>
+    </shortcut>
+
+    <shortcut
+        android:enabled="true"
+        android:icon="@drawable/ic_launcher"
+        android:shortcutId="focus_120"
+        android:shortcutLongLabel="@string/shortcut_120_long"
+        android:shortcutShortLabel="@string/shortcut_120">
+        <intent
+            android:action="dev.myleshen.fokus.SHORTCUT"
+            android:targetClass="dev.myleshen.fokus.MainActivity"
+            android:targetPackage="dev.myleshen.fokus">
+            <extra
+                android:name="duration"
+                android:value="120" />
+        </intent>
+    </shortcut>
+
+    <shortcut
+        android:enabled="true"
+        android:icon="@drawable/ic_launcher"
+        android:shortcutId="focus_stop"
+        android:shortcutLongLabel="@string/shortcut_stop_long"
+        android:shortcutShortLabel="@string/shortcut_stop">
+        <intent
+            android:action="dev.myleshen.fokus.SHORTCUT"
+            android:targetClass="dev.myleshen.fokus.MainActivity"
+            android:targetPackage="dev.myleshen.fokus">
+            <extra
+                android:name="stop"
+                android:value="true" />
+        </intent>
+    </shortcut>
+</shortcuts>
