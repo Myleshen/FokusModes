@@ -8,6 +8,7 @@ import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.emptyPreferences
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.longPreferencesKey
+import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import java.io.IOException
@@ -47,6 +48,10 @@ class SessionStore(private val context: Context) {
 
         val ALLOWED_CONTACTS = stringSetPreferencesKey("allowed_contacts")
         val STARRED_RAW = stringSetPreferencesKey("starred_raw")
+
+        val END_SOUND_ENABLED = booleanPreferencesKey("end_sound_enabled")
+        val END_SOUND_VOLUME = intPreferencesKey("end_sound_volume")
+        val END_SOUND_PATH = stringPreferencesKey("end_sound_path")
     }
 
     val session: Flow<FocusSession?> = context.focusDataStore.data
@@ -183,6 +188,40 @@ class SessionStore(private val context: Context) {
 
     suspend fun clearStarredRawIds() {
         context.focusDataStore.edit { prefs -> prefs.remove(Keys.STARRED_RAW) }
+    }
+
+    val endSound: Flow<EndSoundSettings> = context.focusDataStore.data
+        .catch { error ->
+            if (error is IOException) emit(emptyPreferences()) else throw error
+        }
+        .map { prefs ->
+            EndSoundSettings(
+                enabled = prefs[Keys.END_SOUND_ENABLED] ?: true,
+                volumePercent = prefs[Keys.END_SOUND_VOLUME] ?: 50,
+                customPath = prefs[Keys.END_SOUND_PATH],
+            )
+        }
+
+    suspend fun loadEndSound(): EndSoundSettings = endSound.first()
+
+    suspend fun saveEndSoundEnabled(enabled: Boolean) {
+        context.focusDataStore.edit { prefs -> prefs[Keys.END_SOUND_ENABLED] = enabled }
+    }
+
+    suspend fun saveEndSoundVolume(percent: Int) {
+        context.focusDataStore.edit { prefs ->
+            prefs[Keys.END_SOUND_VOLUME] = percent.coerceIn(10, 100)
+        }
+    }
+
+    suspend fun saveEndSoundPath(path: String?) {
+        context.focusDataStore.edit { prefs ->
+            if (path == null) {
+                prefs.remove(Keys.END_SOUND_PATH)
+            } else {
+                prefs[Keys.END_SOUND_PATH] = path
+            }
+        }
     }
 
     private fun Set<String>?.toLongIds(): Set<Long> =

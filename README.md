@@ -15,6 +15,7 @@ Built for a OnePlus 13R on ColorOS 17 (Android 17), but it should work on any An
 - Static app shortcuts: 15m, 30m, 1h, 2h, Stop.
 - Exact session end using `AlarmManager.setAlarmClock`; foreground service covers awake sessions.
 - Recovers active sessions after reboot or process death, and unstars only the contacts it changed.
+- End sound: plays the system alarm sound, or a custom audio file, when a session finishes. It fades in over 5 seconds to a configurable maximum share of the media volume (50% by default).
 - No analytics, no network, no account.
 
 ## Install
