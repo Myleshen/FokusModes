@@ -12,6 +12,7 @@ import android.provider.Settings
 import android.text.format.DateFormat
 import android.widget.Toast
 import androidx.activity.ComponentActivity
+import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Canvas
@@ -35,6 +36,8 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Slider
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.darkColorScheme
@@ -42,6 +45,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -307,6 +311,8 @@ private fun FocusScreen(
 
             PeopleCard(count = allowedCount, onEdit = onEditPeople)
 
+            EndSoundCard(controller)
+
             AccessCard(
                 hasDndAccess = hasDndAccess,
                 notificationsOk = notificationsOk,
@@ -560,6 +566,71 @@ private fun PeopleCard(count: Int, onEdit: () -> Unit) {
                 )
             }
             TextButton(onClick = onEdit) { Text("Edit") }
+        }
+    }
+}
+
+@Composable
+private fun EndSoundCard(controller: FocusController) {
+    val sound by controller.endSound.collectAsState(initial = EndSoundSettings())
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    var volume by remember(sound.volumePercent) { mutableFloatStateOf(sound.volumePercent.toFloat()) }
+    val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri == null) return@rememberLauncherForActivityResult
+        scope.launch {
+            controller.setEndSoundFile(uri)
+                .onSuccess {
+                    Toast.makeText(context, "Custom end sound set", Toast.LENGTH_SHORT).show()
+                }
+                .onFailure {
+                    Toast.makeText(context, it.message ?: "Could not use that file", Toast.LENGTH_LONG)
+                        .show()
+                }
+        }
+    }
+
+    Card {
+        Column(
+            modifier = Modifier.padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            Text("End sound", style = MaterialTheme.typography.titleMedium)
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Column(modifier = Modifier.weight(1f)) {
+                    Text("Play when a session ends")
+                    Text(
+                        if (sound.customPath == null) "System alarm sound" else "Custom sound",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+                Switch(
+                    checked = sound.enabled,
+                    onCheckedChange = { scope.launch { controller.setEndSoundEnabled(it) } },
+                )
+            }
+            Text("Maximum volume: ${volume.toInt()}% of media volume")
+            Slider(
+                value = volume,
+                onValueChange = { volume = it },
+                onValueChangeFinished = {
+                    scope.launch { controller.setEndSoundVolume(volume.toInt()) }
+                },
+                valueRange = 10f..100f,
+                steps = 8,
+            )
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                OutlinedButton(onClick = { picker.launch(arrayOf("audio/*")) }) {
+                    Text(if (sound.customPath == null) "Choose sound" else "Change sound")
+                }
+                if (sound.customPath != null) {
+                    TextButton(onClick = { scope.launch { controller.clearEndSoundFile() } }) {
+                        Text("Use default")
+                    }
+                }
+                TextButton(onClick = { controller.previewEndSound() }) { Text("Preview") }
+            }
         }
     }
 }

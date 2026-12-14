@@ -6,6 +6,7 @@ import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
+import android.net.Uri
 import kotlin.math.max
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
@@ -42,14 +43,26 @@ class FocusController private constructor(private val appContext: Context) {
 
     val session: Flow<FocusSession?> = store.session
     val allowedContacts: Flow<Set<Long>> = store.allowedContacts
+    val endSound: Flow<EndSoundSettings> = store.endSound
 
     fun hasDndAccess(): Boolean = notificationManager.isNotificationPolicyAccessGranted
+
+    suspend fun setEndSoundEnabled(enabled: Boolean) = store.saveEndSoundEnabled(enabled)
+
+    suspend fun setEndSoundVolume(percent: Int) = store.saveEndSoundVolume(percent)
+
+    suspend fun setEndSoundFile(uri: Uri): Result<Unit> = EndSound.setCustomSound(appContext, uri)
+
+    suspend fun clearEndSoundFile() = EndSound.clearCustomSound(appContext)
+
+    fun previewEndSound() = EndSound.preview(appContext)
 
     suspend fun start(durationMinutes: Int): Result<StartOutcome> =
         mutex.withLock { startLocked(durationMinutes) }
 
     private suspend fun startLocked(durationMinutes: Int): Result<StartOutcome> =
         withContext(Dispatchers.IO) {
+        EndSound.stop(appContext)
         if (durationMinutes <= 0) {
             return@withContext Result.failure(IllegalArgumentException("Duration must be positive"))
         }
@@ -323,6 +336,7 @@ class FocusController private constructor(private val appContext: Context) {
         val active = store.session.first() ?: return@withContext
         if (active.paused || System.currentTimeMillis() >= active.endsAt) {
             stopLocked()
+            EndSound.play(appContext)
         } else {
             scheduleEnd(active.endsAt)
         }
